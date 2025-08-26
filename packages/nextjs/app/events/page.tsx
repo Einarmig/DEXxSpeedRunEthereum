@@ -26,9 +26,64 @@ const Events: NextPage = () => {
     eventName: "LiquidityRemoved",
   });
 
+  // 🆕 Hook for Approve events
+  const { data: approveEvents, isLoading: isApproveEventsLoading } = useScaffoldEventHistory({
+    contractName: "Balloons", // or your ERC20 contract name
+    eventName: "Approval",
+  });
+
   return (
     <>
       <div className="flex items-center flex-col flex-grow pt-10">
+        {/* 🆕 Approve Events Section - placed at the top */}
+        {isApproveEventsLoading ? (
+          <div className="flex justify-center items-center mt-10">
+            <span className="loading loading-spinner loading-lg"></span>
+          </div>
+        ) : (
+          <div className="mb-8">
+            <div className="text-center mb-4">
+              <span className="block text-2xl font-bold">Approval Events</span>
+            </div>
+            <div className="overflow-x-auto shadow-lg">
+              <table className="table table-zebra w-full">
+                <thead>
+                  <tr>
+                    <th className="bg-primary">Owner</th>
+                    <th className="bg-primary">Spender</th>
+                    <th className="bg-primary">Value</th>
+                    <th className="bg-primary">Block</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {!approveEvents || approveEvents.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="text-center">
+                        No approval events found
+                      </td>
+                    </tr>
+                  ) : (
+                    approveEvents?.map((event, index) => {
+                      return (
+                        <tr key={index}>
+                          <td className="text-center">
+                            <Address address={event.args.owner} />
+                          </td>
+                          <td className="text-center">
+                            <Address address={event.args.spender} />
+                          </td>
+                          <td>{parseFloat(formatEther(event.args.value || 0n)).toFixed(4)}</td>
+                          <td className="text-center">{event.blockNumber?.toString()}</td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         {isEthToTokenEventsLoading ? (
           <div className="flex justify-center items-center mt-10">
             <span className="loading loading-spinner loading-lg"></span>
